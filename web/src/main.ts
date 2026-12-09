@@ -1,5 +1,6 @@
 import './styles.css';
 
+import { createAboutLink } from './about';
 import { Accessibility } from './a11y';
 import { Hotspot } from './hotspot';
 import { HintScheduler, showIntro, showRipple } from './hints';
@@ -116,6 +117,8 @@ class Dreamscapes {
     new MorphToggle(root, this.preference, (preference) => {
       this.setPreference(preference);
     });
+    // Third in the tab order, after the switch.
+    createAboutLink(root, import.meta.env.BASE_URL);
 
     this.stage.element.addEventListener('click', (event) => {
       // Clicks on the object stop at the hotspot, and the click that ends a pan is swallowed by

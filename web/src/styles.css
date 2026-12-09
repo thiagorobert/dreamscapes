@@ -256,6 +256,38 @@ body {
   outline-offset: -10px;
 }
 
+/*
+ * The about link: the morph switch's twin in the bottom-right corner, one line above the counter
+ * so the two read as a small right-aligned stack. It has the same padded 45 px target; the
+ * counter under it takes no pointer input, so the overlap costs nothing.
+ */
+.about-link {
+  right: max(var(--gutter), env(safe-area-inset-right));
+  bottom: calc(max(var(--gutter), env(safe-area-inset-bottom)) + 24px);
+  margin: -16px -12px;
+  padding: 16px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.about-link:hover,
+.about-link:focus-visible {
+  animation: none;
+  opacity: 1;
+}
+
+.about-link:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: -10px;
+}
+
+/* Never over a transition: gone the moment one starts, back once the next scene settles. */
+.is-transitioning .about-link {
+  visibility: hidden;
+}
+
 /* Set again on every change, so a new count shows brightly before fading back. */
 .depth.is-fresh {
   animation: chrome-wake 1200ms ease 2s backwards;
@@ -373,12 +405,13 @@ body {
 }
 
 /*
- * On a phone the centred button is wide enough to cover the morph switch and the counter in the
- * bottom corners, so it rises above their row there. Wider screens keep it on the gutter.
+ * On a phone the centred button is wide enough to cover the morph switch, the about link and the
+ * counter in the bottom corners, so it rises above them there. Wider screens keep it on the
+ * gutter.
  */
 @media (max-width: 520px) {
   .continue:focus-visible {
-    bottom: calc(max(var(--gutter), env(safe-area-inset-bottom)) + 28px);
+    bottom: calc(max(var(--gutter), env(safe-area-inset-bottom)) + 52px);
   }
 }
 
@@ -411,6 +444,12 @@ body {
 
   .hotspot.is-pending .hotspot-glow {
     animation: none;
+  }
+
+  /* The about link rests faded from the start instead of fading down. */
+  .about-link {
+    animation: none;
+    opacity: var(--chrome-rest-opacity);
   }
 }
 

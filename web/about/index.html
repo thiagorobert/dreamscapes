@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="About Dreamscapes, a walk through a dream, one door at a time."
+    />
+    <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f2a38" media="(prefers-color-scheme: dark)" />
+    <title>About · Dreamscapes</title>
+    <!-- The site's own inline icon, so the browser never asks the host's root for one. -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a38'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f2c88f'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #f7f5f2;
+        --fg: #1d1f26;
+        --muted: #686673;
+        --rule: #e4e0da;
+        --accent: #9a4a12;
+        --door: #1f2a38;
+        --light: #f2c88f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a2230;
+          --fg: #e4dfef;
+          --muted: #9a97a8;
+          --rule: #2c3546;
+          --accent: #f2c88f;
+          --door: #33405a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        font-size: 1.0625rem;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 38rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+      }
+      @media (min-width: 40rem) {
+        main {
+          padding-top: 5rem;
+        }
+      }
+      .back {
+        display: inline-block;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        padding: 0.25rem 0;
+      }
+      .back:hover,
+      .back:focus-visible {
+        color: var(--fg);
+      }
+      .mark {
+        display: block;
+        width: 2.25rem;
+        height: 2.75rem;
+        margin: 3rem 0 1.25rem;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+        margin: 0 0 2rem;
+      }
+      p {
+        margin: 0 0 1.375rem;
+      }
+      .signoff {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="../" data-testid="about-back-link">← Back to the dream</a>
+
+      <!-- A small arched door with a warm light spilling from it. -->
+      <svg class="mark" viewBox="0 0 36 44" aria-hidden="true">
+        <path d="M2 44V18a16 16 0 0 1 32 0v26z" fill="var(--door)" />
+        <path d="M10 44V20a8 8 0 0 1 16 0v24z" fill="var(--light)" />
+        <circle cx="22.5" cy="32" r="1.25" fill="var(--door)" />
+      </svg>
+
+      <h1>About Dreamscapes</h1>
+
+      <p>
+        One night I woke up from a strange, vivid dream. I was moving from room to room, and certain
+        objects were the doors: touching one carried me into the next place. I lay there feeling
+        like I had to capture it somehow.
+      </p>
+
+      <p>
+        The next day I wrote myself a note: a prompt for Claude that I didn't send yet. The day
+        after, I sent it and built Dreamscapes.
+      </p>
+
+      <p>
+        Each scene hides one object that takes you to the next, and the walk never ends. For now the
+        scenes are fixed. Someday I'd like them to be generated as you go, shaped by a little input
+        from you, so the dream is different every time.
+      </p>
+
+      <p>Still, it's the closest I've come to holding on to that dream.</p>
+
+      <p class="signoff">— Thiago · one of a few things I've been building.</p>
+    </main>
+    <script>
+      // Coming from the dream, step back in history instead: that returns to the same scene and
+      // depth, which a plain link to ../ (the start scene) would lose. The referrer never carries
+      // the scene's #hash, so it cannot be rebuilt from it.
+      (function () {
+        var back = document.querySelector('.back');
+        var app = new URL('../', location.href);
+        var from = document.referrer ? new URL(document.referrer) : null;
+        if (!back || !from || from.origin !== app.origin || from.pathname !== app.pathname) {
+          return;
+        }
+        back.addEventListener('click', function (event) {
+          if (history.length > 1) {
+            event.preventDefault();
+            history.back();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
