@@ -164,7 +164,9 @@
       // Coming from the dream, both links to it (the back link and the one at the bottom) step back
       // in history instead: that returns to the same scene and depth, which a plain link to ../
       // (the start scene) would lose. The referrer never carries the scene's #hash, so it cannot be
-      // rebuilt from it.
+      // rebuilt from it. Only when there is an entry to go back to: history.length also counts
+      // forward entries (a new tab, then Source, then Back), so the Navigation API decides where
+      // the browser has it. A modified click (new tab or window) is left to the browser.
       (function () {
         var links = document.querySelectorAll('.back, .to-dream');
         var app = new URL('../', location.href);
@@ -174,7 +176,17 @@
         }
         links.forEach(function (link) {
           link.addEventListener('click', function (event) {
-            if (history.length > 1) {
+            if (
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+            var canGoBack = window.navigation ? window.navigation.canGoBack : history.length > 1;
+            if (canGoBack) {
               event.preventDefault();
               history.back();
             }
