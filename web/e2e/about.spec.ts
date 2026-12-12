@@ -139,25 +139,30 @@ test.describe('the about link', () => {
     await expect(aboutLink(page)).toBeFocused();
   });
 
-  test('opens the About page, and its back link returns to the same scene and depth', async ({
-    page,
-    hasTouch,
-  }) => {
-    await open(page, WITHOUT_MORPHS);
-    await advance(page, hasTouch);
-    await expect(page.locator('.depth')).toHaveText('dream 2');
+  for (const [name, testId] of [
+    ['back link', 'about-back-link'],
+    ['link at the bottom', 'about-dream-link'],
+  ] as const) {
+    test(`opens the About page, and its ${name} returns to the same scene and depth`, async ({
+      page,
+      hasTouch,
+    }) => {
+      await open(page, WITHOUT_MORPHS);
+      await advance(page, hasTouch);
+      await expect(page.locator('.depth')).toHaveText('dream 2');
 
-    await (hasTouch ? aboutLink(page).tap() : aboutLink(page).click());
-    await expect(page).toHaveURL(new RegExp(`${base}about/$`));
-    await expect(page.getByRole('heading', { name: 'About Dreamscapes' })).toBeVisible();
-    // Opening it is not a miss and does not move the dream on.
-    expect(new URL(page.url()).pathname).toBe(`${base}about/`);
+      await (hasTouch ? aboutLink(page).tap() : aboutLink(page).click());
+      await expect(page).toHaveURL(new RegExp(`${base}about/$`));
+      await expect(page.getByRole('heading', { name: 'About Dreamscapes' })).toBeVisible();
+      // Opening it is not a miss and does not move the dream on.
+      expect(new URL(page.url()).pathname).toBe(`${base}about/`);
 
-    await page.getByTestId('about-back-link').click();
-    await expect(page).toHaveURL(hashPattern(start.next));
-    await expect(page.locator('#app')).toHaveAttribute('data-scene', sceneById(start.next).id);
-    await expect(page.locator('.depth')).toHaveText('dream 2');
-  });
+      await page.getByTestId(testId).click();
+      await expect(page).toHaveURL(hashPattern(start.next));
+      await expect(page.locator('#app')).toHaveAttribute('data-scene', sceneById(start.next).id);
+      await expect(page.locator('.depth')).toHaveText('dream 2');
+    });
+  }
 
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
@@ -205,6 +210,16 @@ test.describe('the About page', () => {
     await back.click();
     await expect(page).toHaveURL(new RegExp(`${base}#/${start.id}$`));
     await expect(page.locator('#app')).toHaveAttribute('data-scene', start.id);
+  });
+
+  test('ends with a links row: back into the dream, and the source on GitHub', async ({ page }) => {
+    await page.goto('./about/');
+    await expect(page.locator('.links a')).toHaveText(['Enter the dream →', 'Source']);
+    await expect(page.getByTestId('about-dream-link')).toHaveAttribute('href', '../');
+    await expect(page.getByRole('link', { name: 'Source', exact: true })).toHaveAttribute(
+      'href',
+      'https://github.com/thiagorobert/dreamscapes',
+    );
   });
 
   for (const scheme of ['light', 'dark'] as const) {

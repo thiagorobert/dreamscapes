@@ -94,6 +94,20 @@
       p {
         margin: 0 0 1.375rem;
       }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin-top: 2rem;
+      }
+      .links a {
+        color: var(--accent);
+        text-decoration: none;
+        text-underline-offset: 0.2em;
+      }
+      .links a:hover {
+        text-decoration: underline;
+      }
       .signoff {
         margin-top: 2.5rem;
         padding-top: 1.5rem;
@@ -139,24 +153,32 @@
 
       <p>Still, it's the closest I've come to holding on to that dream.</p>
 
+      <p class="links">
+        <a class="to-dream" href="../" data-testid="about-dream-link">Enter the dream →</a>
+        <a href="https://github.com/thiagorobert/dreamscapes">Source</a>
+      </p>
+
       <p class="signoff">— Thiago · one of a few things I've been building.</p>
     </main>
     <script>
-      // Coming from the dream, step back in history instead: that returns to the same scene and
-      // depth, which a plain link to ../ (the start scene) would lose. The referrer never carries
-      // the scene's #hash, so it cannot be rebuilt from it.
+      // Coming from the dream, both links to it (the back link and the one at the bottom) step back
+      // in history instead: that returns to the same scene and depth, which a plain link to ../
+      // (the start scene) would lose. The referrer never carries the scene's #hash, so it cannot be
+      // rebuilt from it.
       (function () {
-        var back = document.querySelector('.back');
+        var links = document.querySelectorAll('.back, .to-dream');
         var app = new URL('../', location.href);
         var from = document.referrer ? new URL(document.referrer) : null;
-        if (!back || !from || from.origin !== app.origin || from.pathname !== app.pathname) {
+        if (!from || from.origin !== app.origin || from.pathname !== app.pathname) {
           return;
         }
-        back.addEventListener('click', function (event) {
-          if (history.length > 1) {
-            event.preventDefault();
-            history.back();
-          }
+        links.forEach(function (link) {
+          link.addEventListener('click', function (event) {
+            if (history.length > 1) {
+              event.preventDefault();
+              history.back();
+            }
+          });
         });
       })();
     </script>
