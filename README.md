@@ -20,8 +20,9 @@ settings always get a short crossfade instead, whatever the switch says.
 
 The faint "about" link in the bottom-right corner, just above the counter, opens a short About
 page at `about/` (<https://blog.thiago.pub/dreamscapes/about/>). It is a static page,
-`web/about/index.html`, built as Vite's second entry; its back link returns to the same scene
-and depth when the visitor came from the dream.
+`web/about/index.html`, built as Vite's second entry; its back link, and the "Enter the dream →"
+link in the row at the bottom, return to the same scene and depth when the visitor came from the
+dream. That row also links to the source on GitHub.
 
 The architecture and implementation plan lives in
 [`docs/plans/2026-10-19-dreamscapes-v1-plan.md`](docs/plans/2026-10-19-dreamscapes-v1-plan.md).

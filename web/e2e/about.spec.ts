@@ -139,25 +139,30 @@ test.describe('the about link', () => {
     await expect(aboutLink(page)).toBeFocused();
   });
 
-  test('opens the About page, and its back link returns to the same scene and depth', async ({
-    page,
-    hasTouch,
-  }) => {
-    await open(page, WITHOUT_MORPHS);
-    await advance(page, hasTouch);
-    await expect(page.locator('.depth')).toHaveText('dream 2');
+  for (const [name, testId] of [
+    ['back link', 'about-back-link'],
+    ['link at the bottom', 'about-dream-link'],
+  ] as const) {
+    test(`opens the About page, and its ${name} returns to the same scene and depth`, async ({
+      page,
+      hasTouch,
+    }) => {
+      await open(page, WITHOUT_MORPHS);
+      await advance(page, hasTouch);
+      await expect(page.locator('.depth')).toHaveText('dream 2');
 
-    await (hasTouch ? aboutLink(page).tap() : aboutLink(page).click());
-    await expect(page).toHaveURL(new RegExp(`${base}about/$`));
-    await expect(page.getByRole('heading', { name: 'About Dreamscapes' })).toBeVisible();
-    // Opening it is not a miss and does not move the dream on.
-    expect(new URL(page.url()).pathname).toBe(`${base}about/`);
+      await (hasTouch ? aboutLink(page).tap() : aboutLink(page).click());
+      await expect(page).toHaveURL(new RegExp(`${base}about/$`));
+      await expect(page.getByRole('heading', { name: 'About Dreamscapes' })).toBeVisible();
+      // Opening it is not a miss and does not move the dream on.
+      expect(new URL(page.url()).pathname).toBe(`${base}about/`);
 
-    await page.getByTestId('about-back-link').click();
-    await expect(page).toHaveURL(hashPattern(start.next));
-    await expect(page.locator('#app')).toHaveAttribute('data-scene', sceneById(start.next).id);
-    await expect(page.locator('.depth')).toHaveText('dream 2');
-  });
+      await page.getByTestId(testId).click();
+      await expect(page).toHaveURL(hashPattern(start.next));
+      await expect(page.locator('#app')).toHaveAttribute('data-scene', sceneById(start.next).id);
+      await expect(page.locator('.depth')).toHaveText('dream 2');
+    });
+  }
 
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
@@ -197,14 +202,78 @@ test.describe('the About page', () => {
     expect(errors).toEqual([]);
   });
 
-  test('opened directly, its back link goes to the dream under the base path', async ({ page }) => {
+  for (const [name, testId, text] of [
+    ['back link', 'about-back-link', '← Back to the dream'],
+    ['link at the bottom', 'about-dream-link', 'Enter the dream →'],
+  ] as const) {
+    test(`opened directly, its ${name} goes to the dream under the base path`, async ({ page }) => {
+      await skipIntro(page);
+      await page.goto('./about/');
+      const link = page.getByTestId(testId);
+      await expect(link).toHaveText(text);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`${base}#/${start.id}$`));
+      await expect(page.locator('#app')).toHaveAttribute('data-scene', start.id);
+    });
+
+    // Opened from the dream in a new tab (Cmd-click, "Open in new tab"), the tab's history starts
+    // at the About page. After a trip to Source and back there is a forward entry but nothing to
+    // go back to, so the link must not swallow the click.
+    test(`opened from the dream in a new tab, its ${name} still works after Source and back`, async ({
+      page,
+    }) => {
+      await skipIntro(page);
+      await page
+        .context()
+        .route('https://github.com/**', (route) =>
+          route.fulfill({ contentType: 'text/html', body: '<title>Source</title>' }),
+        );
+      await open(page, WITHOUT_MORPHS);
+      const opening = page.context().waitForEvent('page');
+      await page.evaluate(() => {
+        window.open(document.querySelector<HTMLAnchorElement>('.about-link')?.href);
+      });
+      const tab = await opening;
+      await expect(tab).toHaveURL(new RegExp(`${base}about/$`));
+      expect(
+        await tab.evaluate(() => [history.length, new URL(document.referrer).pathname]),
+      ).toEqual([1, base]);
+
+      await tab.getByRole('link', { name: 'Source', exact: true }).click();
+      await expect(tab).toHaveURL('https://github.com/thiagorobert/dreamscapes');
+      await tab.goBack();
+      await expect(tab).toHaveURL(new RegExp(`${base}about/$`));
+
+      await tab.getByTestId(testId).click();
+      await expect(tab).toHaveURL(new RegExp(`${base}#/${start.id}$`));
+      await expect(tab.locator('#app')).toHaveAttribute('data-scene', start.id);
+    });
+  }
+
+  test('coming from the dream, a modified click on a dream link opens a new tab', async ({
+    page,
+    hasTouch,
+  }) => {
+    test.skip(hasTouch, 'A phone has no modifier keys.');
     await skipIntro(page);
+    await open(page, WITHOUT_MORPHS);
+    await aboutLink(page).click();
+    await expect(page).toHaveURL(new RegExp(`${base}about/$`));
+
+    const opened = page.context().waitForEvent('page');
+    await page.getByTestId('about-dream-link').click({ modifiers: ['ControlOrMeta'] });
+    await opened;
+    await expect(page).toHaveURL(new RegExp(`${base}about/$`));
+  });
+
+  test('ends with a links row: back into the dream, and the source on GitHub', async ({ page }) => {
     await page.goto('./about/');
-    const back = page.getByTestId('about-back-link');
-    await expect(back).toHaveText('← Back to the dream');
-    await back.click();
-    await expect(page).toHaveURL(new RegExp(`${base}#/${start.id}$`));
-    await expect(page.locator('#app')).toHaveAttribute('data-scene', start.id);
+    await expect(page.locator('.links a')).toHaveText(['Enter the dream →', 'Source']);
+    await expect(page.getByTestId('about-dream-link')).toHaveAttribute('href', '../');
+    await expect(page.getByRole('link', { name: 'Source', exact: true })).toHaveAttribute(
+      'href',
+      'https://github.com/thiagorobert/dreamscapes',
+    );
   });
 
   for (const scheme of ['light', 'dark'] as const) {
